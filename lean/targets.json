@@ -24,6 +24,30 @@
           "value": "该公式把猜想 1.2 的二项式因子重数改进为二次式重数，并给出 Motzkin 三角形逐列、逐移位的生成函数分子的精确次数。"
         }
       },
+      "review": {
+        "boundary_cases": "Size zero gives determinant one. Even shifts include the zero-index factor. For m=0 the known equation (1.26) gives numerator one, with degree zero.",
+        "correspondence": {
+          "conclusion": "The generating function has the specified common denominator and exact x-degree of its numerator over ℤ[t].",
+          "correspondence": "The recursion, determinant, factor index and exponent match term by term. The denominator has constant coefficient one, so clearing it gives an equivalent formal-series equality.",
+          "definitions": "Equations (1.1), (1.4), (1.16), (1.23), and (1.28) define the recurrence, determinant, Lucas polynomials, series and factors.",
+          "hypotheses": "Positive column k, natural shift m, with t an indeterminate. The source already proves m=0 in (1.26).",
+          "reviewer": "site-review-g8hnacb8PABTzUXbwj2tJJMEtYmjIN8hQ-M2j-jTHUY",
+          "scope": "Conjecture 1.2 has binomial exponents. Conjecture 1.4 concerns special shift-two evaluations. The boundary-dependent and unrestricted-path formulas and coprimality are separately scoped questions.",
+          "source_statement": "Johann Cigler, arXiv:2204.09910v4, §1, Conjecture 1.3, equation (1.30) and following degree, p. 7."
+        },
+        "dependencies": "Cigler v4, pp. 1–2, 4–7. Mathlib polynomial degrees, matrix determinants and formal power series.",
+        "domains": "Natural path lengths, heights and determinant sizes. Positive columns, nonnegative shifts and formal power series over ℤ[t].",
+        "evidence": {
+          "audit_sha256": "34aea78b5a4ffda3766edcab8430559c7408b0558170129d78171a401b9e74f8",
+          "owner_pull_request": 1,
+          "proposal_sha256": "37c2a46630da01474977feaf317ae370895b8ce529f04a98d574fccdae7b7f78"
+        },
+        "nonvacuity": "Each factor has constant coefficient one and the empty determinant forces numerator constant coefficient one. The nonzero polynomial has exact natural degree.",
+        "preparer": "site-publication-a2e376d41ec9403135bd5ef50935a5545ee29577",
+        "reviewer": "site-review-g8hnacb8PABTzUXbwj2tJJMEtYmjIN8hQ-M2j-jTHUY",
+        "source_sha256": "b2cec4009e9a19bbe34b155ea59af848def7beedcc348fcc2b045f84454eea72",
+        "target_digest": "3aa8f29746c450f5b10fb176d8702b82d0d33d2d483a35f9073a4586420bd59f"
+      },
       "source": {
         "authors": [
           "Johann Cigler"
@@ -34,7 +58,7 @@
         "revision": "a2e376d41ec9403135bd5ef50935a5545ee29577",
         "sha256": "b2cec4009e9a19bbe34b155ea59af848def7beedcc348fcc2b045f84454eea72"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "3aa8f29746c450f5b10fb176d8702b82d0d33d2d483a35f9073a4586420bd59f"
     }
   }

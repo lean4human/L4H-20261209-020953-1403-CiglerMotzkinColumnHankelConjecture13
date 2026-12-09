@@ -1,0 +1,99 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $k\\ge 1$ be an integer and $t$ an indeterminate. For $n\\ge0$, let $M_{n,k}(t)$ be the weight sum of paths from $(0,0)$ to $(n,k)$ that stay at nonnegative height. Up-steps $(1,1)$ and down-steps $(1,-1)$ have weight $1$, horizontal steps $(1,0)$ have weight $t$, and a path has the product of its step weights.",
+      "id": "motzkin-path-weights",
+      "lean_fragment": "/-- Motzkin path weights from the last-step recurrence (1.1). -/\nnoncomputable def ciglerColumnMoment : ℕ → ℕ → ℤ[X]\n  | 0, k => if k = 0 then 1 else 0\n  | n + 1, k =>\n      (if k = 0 then 0 else ciglerColumnMoment n (k - 1)) +\n        Polynomial.X * ciglerColumnMoment n k + ciglerColumnMoment n (k + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each nonnegative integer shift $m$, put\n$$\nd_m^{(k)}(n,t)=\\det\\bigl(M_{m+i+j,k}(t)\\bigr)_{0\\le i,j<n},\n\\qquad\nD_m^{(k)}(x,t)=\\sum_{n\\ge0}d_m^{(k)}(n,t)x^n.\n$$",
+      "id": "hankel-determinants",
+      "lean_fragment": "/-- The determinant in (1.4), with the empty determinant equal to one. -/\nnoncomputable def ciglerColumnHankel (k m n : ℕ) : ℤ[X] :=\n  (Matrix.of fun i j : Fin n => ciglerColumnMoment (m + i.val + j.val) k).det",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $L_0(t)=2$, $L_1(t)=t$ and $L_{r+2}(t)=tL_{r+1}(t)-L_r(t)$. With $e_k=(-1)^{\\binom{k+1}{2}}$, set\n$$\nA_{k,0}(x,t)=1-e_kx^{k+1},\\qquad\nA_{k,r}(x,t)=1-e_k L_r(t)x^{k+1}+x^{2(k+1)}\\quad(r>0).\n$$",
+      "id": "lucas-and-factors",
+      "lean_fragment": "/-- The Lucas polynomials in (1.16), in the coefficient variable. -/\nnoncomputable def ciglerColumnLucas : ℕ → ℤ[X]\n  | 0 => 2\n  | 1 => Polynomial.X\n  | r + 2 => Polynomial.X * ciglerColumnLucas (r + 1) - ciglerColumnLucas r\n\n/-- Equation (1.28) with the sign normalized as in (1.26). -/\nnoncomputable def ciglerColumnFactor (k r : ℕ) : (ℤ[X])[X] :=\n  let e : ℤ[X] := (-1) ^ (k + 1).choose 2\n  if r = 0 then 1 - Polynomial.C e * Polynomial.X ^ (k + 1)\n  else 1 - Polynomial.C (e * ciglerColumnLucas r) * Polynomial.X ^ (k + 1) +\n    Polynomial.X ^ (2 * (k + 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\displaystyle\\prod_{j=0}^{\\lfloor m/2\\rfloor}\n       A_{k,(k+1)(m-2j)}(x,t)^{1+j(m-j)}",
+      "id": "specified-product",
+      "lean_fragment": "/-- The specified denominator of (1.30), with the middle factor included for even shifts. -/\nnoncomputable def ciglerColumnDenominator (k m : ℕ) : (ℤ[X])[X] :=\n  ∏ j ∈ Finset.range (m / 2 + 1),\n    ciglerColumnFactor k ((k + 1) * (m - 2 * j)) ^ (1 + j * (m - j))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every such $k,m$, the conjecture asserts the existence of $r_m^{(k)}(x,t)\\in\\mathbb Z[t][x]$ with\n$$\nD_m^{(k)}(x,t)=\n\\frac{r_m^{(k)}(x,t)}\n     {\\displaystyle\\prod_{j=0}^{\\lfloor m/2\\rfloor}\n       A_{k,(k+1)(m-2j)}(x,t)^{1+j(m-j)}},\n\\qquad\n\\deg_x r_m^{(k)}\n=\\binom{m+1}{3}+k\\left(\\binom m1+\\binom m2+\\binom m3\\right).\n$$",
+      "id": "series-identity-and-exact-degree",
+      "lean_fragment": "/-- Cigler's Conjecture 1.3, in the range of columns introduced at (1.23).\nThe already known shift-zero case (1.26) is included. The equality fixes the\ncoefficient of x^0 in the numerator to one, so its natural degree is exact. -/\ndef wishpool_target_prop : Prop :=\n  ∀ k m : ℕ, 0 < k → ∃ R : (ℤ[X])[X],\n    (R : PowerSeries ℤ[X]) =\n        (ciglerColumnDenominator k m : PowerSeries ℤ[X]) *\n          PowerSeries.mk (ciglerColumnHankel k m) ∧\n      R.natDegree = (m + 1).choose 3 + k * (m.choose 1 + m.choose 2 + m.choose 3)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-a2e376d41ec9403135bd5ef50935a5545ee29577",
+  "reading": {
+    "en": {
+      "contribution": "Conjecture 1.3 specifies the formal-series quotient and the exact generic numerator degree for every positive column and nonnegative shift.",
+      "credit": "Johann Cigler states Conjecture 1.3 in arXiv:2204.09910v4. The zero-shift formula (1.26) is credited by the paper to Johann Cigler and Christian Krattenthaler, Theorem 1. The fixed TrureTuring theorem CiglerMotzkinColumn.result establishes both clauses for every nonnegative column and positive shift.",
+      "motivation": "The Hankel series of each positive Motzkin-triangle column has a common denominator whose Lucas factors carry explicit quadratic exponents. The numerator degree measures the last nonzero coefficient after multiplying by this denominator.",
+      "statement": "Let $k\\ge 1$ be an integer and $t$ an indeterminate. For $n\\ge0$, let $M_{n,k}(t)$ be the weight sum of paths from $(0,0)$ to $(n,k)$ that stay at nonnegative height. Up-steps $(1,1)$ and down-steps $(1,-1)$ have weight $1$, horizontal steps $(1,0)$ have weight $t$, and a path has the product of its step weights.\n\nFor each nonnegative integer shift $m$, put\n$$\nd_m^{(k)}(n,t)=\\det\\bigl(M_{m+i+j,k}(t)\\bigr)_{0\\le i,j<n},\n\\qquad\nD_m^{(k)}(x,t)=\\sum_{n\\ge0}d_m^{(k)}(n,t)x^n.\n$$\nThe empty determinant is $1$. Let $L_0(t)=2$, $L_1(t)=t$ and $L_{r+2}(t)=tL_{r+1}(t)-L_r(t)$. With $e_k=(-1)^{\\binom{k+1}{2}}$, set\n$$\nA_{k,0}(x,t)=1-e_kx^{k+1},\\qquad\nA_{k,r}(x,t)=1-e_k L_r(t)x^{k+1}+x^{2(k+1)}\\quad(r>0).\n$$\nFor every such $k,m$, the conjecture asserts the existence of $r_m^{(k)}(x,t)\\in\\mathbb Z[t][x]$ with\n$$\nD_m^{(k)}(x,t)=\n\\frac{r_m^{(k)}(x,t)}\n     {\\displaystyle\\prod_{j=0}^{\\lfloor m/2\\rfloor}\n       A_{k,(k+1)(m-2j)}(x,t)^{1+j(m-j)}},\n\\qquad\n\\deg_x r_m^{(k)}\n=\\binom{m+1}{3}+k\\left(\\binom m1+\\binom m2+\\binom m3\\right).\n$$",
+      "title": "Cigler’s Conjecture 1.3 on Hankel series of Motzkin-triangle columns"
+    },
+    "zh": {
+      "contribution": "猜想 1.3 对每个正列指标和非负移位给出形式幂级数的分式恒等式以及一般系数环上的精确分子次数。",
+      "credit": "Johann Cigler 在 arXiv:2204.09910v4 中提出猜想 1.3。原文将零移位公式 (1.26) 归功于 Johann Cigler 与 Christian Krattenthaler 的定理 1。固定版本的 TrureTuring 定理 CiglerMotzkinColumn.result 已证明每个非负列和正移位的两项结论。",
+      "motivation": "Motzkin 三角形正列的 Hankel 生成级数具有由 Lucas 因子构成的指定公分母，其因子指数是显式二次式。分子的精确次数给出生成级数乘以该分母后最后一个非零系数的位置。",
+      "statement": "设 $k\\ge1$ 为整数，$t$ 为不定元。对 $n\\ge0$，记 $M_{n,k}(t)$ 为从 $(0,0)$ 到 $(n,k)$ 且高度始终非负的路径的权重和。上步 $(1,1)$ 和下步 $(1,-1)$ 的权重均为 $1$，水平步 $(1,0)$ 的权重为 $t$，每条路径的权重是各步权重的乘积。\n\n对每个非负整数移位 $m$，定义\n$$\nd_m^{(k)}(n,t)=\\det\\bigl(M_{m+i+j,k}(t)\\bigr)_{0\\le i,j<n},\n\\qquad\nD_m^{(k)}(x,t)=\\sum_{n\\ge0}d_m^{(k)}(n,t)x^n.\n$$\n约定空行列式为 $1$。取 $L_0(t)=2$、$L_1(t)=t$、$L_{r+2}(t)=tL_{r+1}(t)-L_r(t)$。记 $e_k=(-1)^{\\binom{k+1}{2}}$，并定义\n$$\nA_{k,0}(x,t)=1-e_kx^{k+1},\\qquad\nA_{k,r}(x,t)=1-e_k L_r(t)x^{k+1}+x^{2(k+1)}\\quad(r>0).\n$$\n猜想断言，对每组这样的 $k,m$，存在 $r_m^{(k)}(x,t)\\in\\mathbb Z[t][x]$ 使得\n$$\nD_m^{(k)}(x,t)=\n\\frac{r_m^{(k)}(x,t)}\n     {\\displaystyle\\prod_{j=0}^{\\lfloor m/2\\rfloor}\n       A_{k,(k+1)(m-2j)}(x,t)^{1+j(m-j)}},\n\\qquad\n\\deg_x r_m^{(k)}\n=\\binom{m+1}{3}+k\\left(\\binom m1+\\binom m2+\\binom m3\\right).\n$$",
+      "title": "Cigler 猜想 1.3：Motzkin 三角形各列的 Hankel 行列式生成函数"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-020953-1403-CiglerMotzkinColumnHankelConjecture13",
+  "review_scope": {
+    "boundary_cases": "Size zero gives determinant one. Even shifts include the zero-index factor. For m=0 the known equation (1.26) gives numerator one, with degree zero.",
+    "correspondence": {
+      "conclusion": "The generating function has the specified common denominator and exact x-degree of its numerator over ℤ[t].",
+      "correspondence": "The recursion, determinant, factor index and exponent match term by term. The denominator has constant coefficient one, so clearing it gives an equivalent formal-series equality.",
+      "definitions": "Equations (1.1), (1.4), (1.16), (1.23), and (1.28) define the recurrence, determinant, Lucas polynomials, series and factors.",
+      "hypotheses": "Positive column k, natural shift m, with t an indeterminate. The source already proves m=0 in (1.26).",
+      "reviewer": "site-review-g8hnacb8PABTzUXbwj2tJJMEtYmjIN8hQ-M2j-jTHUY",
+      "scope": "Conjecture 1.2 has binomial exponents. Conjecture 1.4 concerns special shift-two evaluations. The boundary-dependent and unrestricted-path formulas and coprimality are separately scoped questions.",
+      "source_statement": "Johann Cigler, arXiv:2204.09910v4, §1, Conjecture 1.3, equation (1.30) and following degree, p. 7."
+    },
+    "dependencies": "Cigler v4, pp. 1–2, 4–7. Mathlib polynomial degrees, matrix determinants and formal power series.",
+    "domains": "Natural path lengths, heights and determinant sizes. Positive columns, nonnegative shifts and formal power series over ℤ[t].",
+    "nonvacuity": "Each factor has constant coefficient one and the empty determinant forces numerator constant coefficient one. The nonzero polynomial has exact natural degree.",
+    "preparer": "site-publication-a2e376d41ec9403135bd5ef50935a5545ee29577",
+    "reviewer": "site-review-g8hnacb8PABTzUXbwj2tJJMEtYmjIN8hQ-M2j-jTHUY",
+    "source_sha256": "b2cec4009e9a19bbe34b155ea59af848def7beedcc348fcc2b045f84454eea72",
+    "target_digest": "3aa8f29746c450f5b10fb176d8702b82d0d33d2d483a35f9073a4586420bd59f"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Johann Cigler"
+    ],
+    "locator": "arXiv:2204.09910v4, §1, p. 7, Conjecture 1.3, Eq. (1.30). See (1.28) for the factors and (1.23) for the column range.",
+    "path": "README.md",
+    "prior_credit": "Johann Cigler states the conjecture in (1.30). Equation (1.26) already gives the zero-shift identity from Theorem 1 of Johann Cigler and Christian Krattenthaler’s Some determinants of path generating functions. The fixed TrureTuring Lean theorem CiglerMotzkinColumn.result proves the specified denominator and exact numerator degree for all nonnegative columns at positive shifts.",
+    "revision": "a2e376d41ec9403135bd5ef50935a5545ee29577",
+    "sha256": "b2cec4009e9a19bbe34b155ea59af848def7beedcc348fcc2b045f84454eea72"
+  },
+  "source_digest": "b2cec4009e9a19bbe34b155ea59af848def7beedcc348fcc2b045f84454eea72",
+  "sources": {
+    "README.md": {
+      "sha256": "b2cec4009e9a19bbe34b155ea59af848def7beedcc348fcc2b045f84454eea72"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.Polynomial.Degree.Defs\nimport Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.RingTheory.PowerSeries.Basic\n\nopen scoped BigOperators Polynomial\n\n/-- Motzkin path weights from the last-step recurrence (1.1). -/\nnoncomputable def ciglerColumnMoment : ℕ → ℕ → ℤ[X]\n  | 0, k => if k = 0 then 1 else 0\n  | n + 1, k =>\n      (if k = 0 then 0 else ciglerColumnMoment n (k - 1)) +\n        Polynomial.X * ciglerColumnMoment n k + ciglerColumnMoment n (k + 1)\n\n/-- The determinant in (1.4), with the empty determinant equal to one. -/\nnoncomputable def ciglerColumnHankel (k m n : ℕ) : ℤ[X] :=\n  (Matrix.of fun i j : Fin n => ciglerColumnMoment (m + i.val + j.val) k).det\n\n/-- The Lucas polynomials in (1.16), in the coefficient variable. -/\nnoncomputable def ciglerColumnLucas : ℕ → ℤ[X]\n  | 0 => 2\n  | 1 => Polynomial.X\n  | r + 2 => Polynomial.X * ciglerColumnLucas (r + 1) - ciglerColumnLucas r\n\n/-- Equation (1.28) with the sign normalized as in (1.26). -/\nnoncomputable def ciglerColumnFactor (k r : ℕ) : (ℤ[X])[X] :=\n  let e : ℤ[X] := (-1) ^ (k + 1).choose 2\n  if r = 0 then 1 - Polynomial.C e * Polynomial.X ^ (k + 1)\n  else 1 - Polynomial.C (e * ciglerColumnLucas r) * Polynomial.X ^ (k + 1) +\n    Polynomial.X ^ (2 * (k + 1))\n\n/-- The specified denominator of (1.30), with the middle factor included for even shifts. -/\nnoncomputable def ciglerColumnDenominator (k m : ℕ) : (ℤ[X])[X] :=\n  ∏ j ∈ Finset.range (m / 2 + 1),\n    ciglerColumnFactor k ((k + 1) * (m - 2 * j)) ^ (1 + j * (m - j))\n\n/-- Cigler's Conjecture 1.3, in the range of columns introduced at (1.23).\nThe already known shift-zero case (1.26) is included. The equality fixes the\ncoefficient of x^0 in the numerator to one, so its natural degree is exact. -/\ndef wishpool_target_prop : Prop :=\n  ∀ k m : ℕ, 0 < k → ∃ R : (ℤ[X])[X],\n    (R : PowerSeries ℤ[X]) =\n        (ciglerColumnDenominator k m : PowerSeries ℤ[X]) *\n          PowerSeries.mk (ciglerColumnHankel k m) ∧\n      R.natDegree = (m + 1).choose 3 + k * (m.choose 1 + m.choose 2 + m.choose 3)\n",
+    "state": "preparing",
+    "target_digest": "3aa8f29746c450f5b10fb176d8702b82d0d33d2d483a35f9073a4586420bd59f"
+  },
+  "target_id": "proposition"
+}
